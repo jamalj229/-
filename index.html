@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>for you — كل اللي بينا هنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #fff5f8;
+      --bg-bot: #f8dce6;
+      --card: #ffffff;
+      --rose: #d95a84;
+      --rose-deep: #a5375c;
+      --ink: #371b26;
+      --muted: #886170;
+      --line: #f3c9d8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 50% 0%, var(--bg-top), var(--bg-bot));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #snowLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      animation: snowFall linear infinite;
+    }
+    .flake.heart {
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      color: rgba(217, 90, 132, 0.55);
+      font-size: 14px;
+      line-height: 1;
+    }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      100% { transform: translate3d(var(--drift, 28px), 108vh, 0) rotate(320deg); opacity: 0.15; }
+    }
+
+    #lockScreen {
+      position: relative;
+      z-index: 20;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 24px 110px;
+      text-align: center;
+      gap: 14px;
+    }
+    .script {
+      font-family: 'Playfair Display', 'Cairo', serif;
+      font-style: italic;
+      font-weight: 800;
+      color: var(--rose-deep);
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: 0.4px;
+    }
+    .lock-sub { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .envelope-stage {
+      width: 290px;
+      height: 186px;
+      position: relative;
+      perspective: 900px;
+      margin: 4px auto;
+    }
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #e77b9e, #c64b75);
+      border-radius: 18px;
+      box-shadow: 0 20px 42px rgba(165, 55, 92, 0.28);
+    }
+    .env-paper {
+      position: absolute;
+      left: 16px; right: 16px; bottom: 12px;
+      height: 138px;
+      background: #fff;
+      border-radius: 12px;
+      transition: transform 0.75s cubic-bezier(.22,1,.36,1);
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      color: var(--rose-deep);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .env-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #f39ab7, #dc658c);
+      clip-path: polygon(0 38%, 50% 72%, 100% 38%, 100% 100%, 0 100%);
+      border-radius: 18px;
+      z-index: 3;
+    }
+    .env-flap {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #f7b0c7, #e27297);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      transform-origin: top center;
+      transition: transform 0.65s ease;
+      z-index: 4;
+    }
+    .seal {
+      position: absolute;
+      left: 50%; top: 53%;
+      transform: translate(-50%, -50%);
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: #ffe6ee;
+      color: var(--rose-deep);
+      display: grid; place-items: center;
+      font-size: 24px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+      z-index: 5;
+      transition: opacity 0.35s ease;
+    }
+    .envelope-stage.open .env-flap { transform: rotateX(175deg); z-index: 0; }
+    .envelope-stage.open .env-paper { transform: translateY(-76px) scale(1.04); z-index: 2; }
+    .envelope-stage.open .seal { opacity: 0; }
+
+    .pass-pill {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 300px;
+      background: #fff;
+      padding: 5px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(165, 55, 92, 0.16);
+    }
+    .pass-pill input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      padding: 10px 16px;
+      font-size: 15px;
+      text-align: center;
+      background: transparent;
+      color: var(--ink);
+    }
+    .pass-pill button {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--rose);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    #err { color: #be123c; font-size: 13px; min-height: 20px; margin: 0; }
+    #hint { color: var(--rose-deep); font-size: 12.5px; min-height: 18px; margin: 0; font-weight: 700; }
+
+    #story {
+      position: relative;
+      z-index: 20;
+      display: none;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 40px 16px 140px;
+    }
+    .spacer-tall {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.3px;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(65px) scale(0.97);
+      transition: opacity 0.85s cubic-bezier(.22,1,.36,1), transform 0.85s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.show { opacity: 1; transform: translateY(0) scale(1); }
+    .paper-drop { animation: paperDrop 0.9s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes paperDrop {
+      0% { opacity: 0; transform: translateY(-110px) rotate(-2.5deg); }
+      70% { opacity: 1; transform: translateY(12px) rotate(0.6deg); }
+      100% { opacity: 1; transform: translateY(0) rotate(0); }
+    }
+
+    .card {
+      position: relative;
+      background: var(--card);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 42px rgba(165, 55, 92, 0.13);
+      border: 1px solid #fbe3ec;
+      transition: box-shadow 0.45s ease, border-color 0.45s ease;
+    }
+    .card.focused {
+      border-color: #e99eb8;
+      box-shadow: 0 0 0 4px rgba(217, 90, 132, 0.12), 0 22px 52px rgba(165, 55, 92, 0.24);
+    }
+    .letter-body {
+      margin-top: 12px;
+      text-align: right;
+      white-space: pre-line;
+      line-height: 2.15;
+      font-size: 16px;
+    }
+
+    .album-trigger-card { text-align: center; padding: 30px 22px; }
+    .open-album-btn {
+      margin-top: 14px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+      color: #fff;
+      padding: 13px 28px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(165, 55, 92, 0.28);
+    }
+
+    .album-panel {
+      display: none;
+      margin-top: 18px;
+      background: #fff9fb;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 16px;
+    }
+    .album-panel.open { display: block; animation: paperDrop 0.45s ease; }
+    .album-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--rose-deep);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--rose); color: #fff; border-color: var(--rose); }
+    .media-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .media-tile {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #f7dce6;
+      box-shadow: 0 6px 16px rgba(165, 55, 92, 0.08);
+    }
+    .media-tile img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      display: block;
+      background: #fdf2f6;
+    }
+    .media-tile.full { grid-column: 1 / -1; }
+    .video-poster {
+      position: relative;
+      background: linear-gradient(145deg, #2d121d, #561d34);
+      color: #fff;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .video-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .media-tile video { width: 100%; max-height: 320px; background: #170a10; display: block; }
+    .tile-cap { padding: 8px 10px; font-size: 12.5px; color: var(--ink); text-align: center; font-weight: 700; }
+
+    .counter {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 18px 0 10px;
+    }
+    .c-box {
+      background: #fff4f8;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 4px;
+      text-align: center;
+    }
+    .c-box b { display: block; font-size: 22px; color: var(--rose-deep); }
+    .c-box small { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .timeline { position: relative; padding-right: 26px; margin-top: 24px; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      right: 8px; top: 10px; bottom: 10px;
+      width: 2px;
+      background: #efbfd0;
+    }
+    .t-item {
+      position: relative;
+      background: #fff8fa;
+      border: 1px solid #f7dce6;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .t-item::before { content: "❤"; position: absolute; right: -25px; top: 16px; font-size: 12px; color: var(--rose); }
+    .t-item strong { display: block; font-size: 15px; }
+    .t-item span { font-size: 12.5px; color: var(--muted); }
+
+    .ny-box {
+      background: #fff4f8;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-align: center;
+      margin-top: 18px;
+    }
+    .ny-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ny-cell {
+      background: #fff;
+      border-radius: 12px;
+      padding: 8px 4px;
+      border: 1px solid #f7dce6;
+    }
+    .ny-cell b { display: block; font-size: 16px; color: var(--rose-deep); }
+    .ny-cell small { font-size: 10.5px; color: var(--muted); }
+
+    /* ظرف الرسالة التانية تحت */
+    .secret-env-card {
+      text-align: center;
+      margin-top: 24px;
+      background: linear-gradient(180deg, #ffffff, #fff6f9);
+    }
+    .secret-env-btn {
+      margin-top: 14px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+      color: #fff;
+      padding: 12px 26px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(165, 55, 92, 0.25);
+    }
+    .secret-letter-panel {
+      display: none;
+      margin-top: 18px;
+      padding: 20px 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      text-align: right;
+      white-space: pre-line;
+      line-height: 2.1;
+      font-size: 15.5px;
+      color: var(--ink);
+      box-shadow: 0 10px 26px rgba(165, 55, 92, 0.1);
+      animation: paperDrop 0.65s cubic-bezier(.22,1,.36,1) both;
+    }
+    .secret-letter-panel.open { display: block; }
+
+    .again-wrap { text-align: center; margin-top: 28px; }
+    .again-btn {
+      background: #fff;
+      color: var(--rose-deep);
+      border: 1px solid #eab7c9;
+      border-radius: 999px;
+      padding: 11px 26px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .signature-box {
+      text-align: center;
+      margin-top: 28px;
+      padding: 16px 10px 6px;
+      border-top: 1px dashed var(--line);
+      font-size: 21px;
+      font-weight: 800;
+      font-style: italic;
+      color: var(--rose-deep);
+      letter-spacing: 1px;
+      opacity: 0.94;
+    }
+
+    .audio-dock {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .vol-drawer {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 12px 28px rgba(165, 55, 92, 0.2);
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .vol-drawer.open { display: flex; }
+    .vol-drawer input[type="range"] { width: 105px; accent-color: var(--rose); }
+    .dock-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      box-shadow: 0 12px 28px rgba(165, 55, 92, 0.22);
+    }
+    .dock-btn {
+      border: 0;
+      background: #ffe6ee;
+      color: var(--rose-deep);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dock-btn.play { background: var(--rose); color: #fff; padding: 7px 14px; }
+    .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; margin: 0 4px; }
+    .bars i { width: 3px; height: 6px; background: var(--rose); border-radius: 2px; display: block; }
+    .bars.active i:nth-child(1) { animation: eq 0.6s infinite; }
+    .bars.active i:nth-child(2) { animation: eq 0.45s infinite 0.15s; }
+    .bars.active i:nth-child(3) { animation: eq 0.7s infinite 0.3s; }
+    @keyframes eq { 0%,100%{height:4px} 50%{height:14px} }
+  </style>
+</head>
+<body>
+  <div id="snowLayer" aria-hidden="true"></div>
+
+  <section id="lockScreen">
+    <h1 class="script" style="font-size:38px;">for you</h1>
+    <p class="lock-sub">كل اللي بينا هنا</p>
+
+    <div class="envelope-stage" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-paper">💌 الورق نازل ليك</div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">❤</div>
+    </div>
+
+    <div class="pass-pill">
+      <input id="passInput" type="password" placeholder="secret word" autocomplete="off" />
+      <button onclick="unlock()">→</button>
+    </div>
+    <p id="err"></p>
+    <p id="hint"></p>
+  </section>
+
+  <main id="story">
+    <div class="card paper-drop focused" id="letterCard">
+      <h2 class="script" style="font-size:31px;text-align:center;">my fav person</h2>
+      <div class="letter-body" id="letterBox"></div>
+    </div>
+
+    <div class="spacer-tall reveal">↓ اسحب لفوق عشان تشوف المفاجأة ↓</div>
+
+    <div class="card album-trigger-card reveal">
+      <h2 class="script" style="font-size:33px;">Our Memories 😍</h2>
+      <p style="margin:6px 0 0;color:var(--muted);font-size:14px;">افتح الألبوم وشوف كل اللحظات براحتك</p>
+      <button class="open-album-btn" id="openAlbumBtn" onclick="toggleAlbum()">افتح صورنا</button>
+
+      <div class="album-panel" id="albumPanel">
+        <div class="album-tabs">
+          <button class="tab-btn active" id="tabAll" onclick="switchTab('all')">الكل</button>
+          <button class="tab-btn" id="tabPhotos" onclick="switchTab('image')">الصور</button>
+          <button class="tab-btn" id="tabVideos" onclick="switchTab('video')">الفيديوهات</button>
+        </div>
+        <div class="media-grid" id="mediaGrid"></div>
+      </div>
+    </div>
+
+    <div class="spacer-tall reveal">❤ لسه في حتة كمان تحت ❤</div>
+
+    <div class="card reveal">
+      <h2 class="script" style="font-size:33px;text-align:center;margin:0;">Our Beginning</h2>
+      <div class="counter" id="counter"></div>
+      <div id="sinceNote" style="text-align:center;color:var(--muted);font-size:13px;"></div>
+      <div style="text-align:center;font-weight:700;margin-top:6px;">وكل ثانية بتعدي بننبسط أكتر إننا سوا</div>
+
+      <div class="timeline" id="timeline"></div>
+
+      <div class="ny-box" id="nyBox">
+        <strong style="color:var(--rose-deep);font-size:14px;">⏳ عداد 31 ديسمبر / رأس السنة</strong>
+        <div class="ny-grid" id="nyGrid"></div>
+      </div>
+    </div>
+
+    <div class="spacer-tall reveal">✨ نهايتها بداية أحلى ✨</div>
+
+    <!-- الظرف التاني تحت -->
+    <div class="card secret-env-card reveal">
+      <h2 class="script" style="font-size:28px;">For the New Year</h2>
+      <p style="margin:6px 0 12px;color:var(--muted);font-size:13.5px;">في رسالة تانية مستنياك جوه الظرف ده</p>
+
+      <div class="envelope-stage" id="secretEnvelope" style="transform:scale(0.84);margin:-10px auto 0;">
+        <div class="env-back"></div>
+        <div class="env-paper">💌 افتح الرسالة</div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <div class="seal">❤</div>
+      </div>
+
+      <button class="secret-env-btn" id="openSecretBtn" onclick="toggleSecretEnvelope()">افتح ظرف</button>
+      <div class="secret-letter-panel" id="secretLetterBox"></div>
+    </div>
+
+    <div class="again-wrap reveal">
+      <button class="again-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↻ Read it again</button>
+    </div>
+
+    <div class="signature-box reveal">𝑬𝒍 𝑺𝒆𝒏𝒚 ⃢⊀𝟑</div>
+  </main>
+
+  <div class="audio-dock" id="audioDock">
+    <div class="vol-drawer" id="volDrawer">
+      <span>🔊</span>
+      <input id="volSlider" type="range" min="0" max="1" step="0.05" value="0.8" oninput="setVolume(this.value)" />
+      <span id="volPct">80%</span>
+    </div>
+    <div class="dock-bar">
+      <div class="bars" id="eqBars"><i></i><i></i><i></i></div>
+      <button class="dock-btn play" id="playBtn" onclick="togglePlay()">تشغيل</button>
+      <button class="dock-btn" onclick="stepVol(-0.15)" title="توطية">-</button>
+      <button class="dock-btn" onclick="stepVol(0.15)" title="تعلية">+</button>
+      <button class="dock-btn" onclick="toggleDrawer()" title="الصوت">🎚️</button>
+    </div>
+  </div>
+  <audio id="audio" loop preload="metadata"></audio>
+
+  <script>
+    const CONFIG = {
+      password: "2027",
+      passwordHint: "تلميح: أربع أرقام من السنة اللي جاية ✨",
+      newYearTarget: "2026-12-31T23:59:59",
+      startDate: "2024-05-14T00:00:00",
+      songFile: "ramy.mp3",
+      letter: `حبيت أقولك إن وجودك في حياتي من أحلى الحاجات اللي حصلتلي، يمكن الكلام مهما كان حلو مش هيوصف إنت بالنسبة لي إيه.
+
+أنا بجد مبسوط إنك في حياتي وبحب تفاصيلك وطريقتك وضحكتك وكل حاجة صغيرة بتميزك. أتمنى دايماً أشوفك مبسوطة وأكون سبب في ضحكتك ولو بحاجة بسيطة.
+
+ويا رب الأيام الجاية تجمعنا على حاجات حلوة أكتر وتفضلي دايماً من أجمل الناس اللي عرفتها. ❤️`,
+      secretLetter: `✦ خلاص داخلين على سنة جديدة يا جنّي 🥂✨
+
+هو آه ما كانتش أحسن حاجة ما بينا، وقولت حاجات غلط كتير… بس كانت سنة حلوة عشان كنتِ موجودة فيها 🤍
+
+ما كانش نفسي نكون في علاقة الأخوات اللي فيها دلوقتي… بس عادي، أحلى أخت يعم 😍💫
+
+يا رب السنة الجديدة تكون مليانة ضحكة وراحة بال ونجاح لينا إحنا الاتنين 🌷❤️`,
+      media: [
+        { type: "image", src: "img1.jpg", cap: "أول ذكرى لينا" },
+        { type: "image", src: "img2.jpg", cap: "أحلى ضحكة" },
+        { type: "video", src: "vid1.mp4", cap: "فيديو 1 🎬" },
+        { type: "video", src: "vid2.mp4", cap: "فيديو 2 🎬" },
+        { type: "video", src: "vid3.mp4", cap: "فيديو 3 🎬" },
+        { type: "video", src: "vid4.mp4", cap: "فيديو 4 🎬" }
+      ],
+      milestones: [
+        { title: "أول يوم عرفتك", date: "14 مايو 2024" },
+        { title: "أول يوم شوفتك", date: "14 مايو 2024" },
+        { title: "أول مرة قلتلك بحبك", date: "18 مايو 2025" },
+        { title: "i love you ❤️", date: "النهارده" }
+      ]
+    };
+
+    let wrongTries = 0;
+    let fadeTimer = null;
+    let targetVol = 0.8;
+
+    (function initSnow() {
+      const layer = document.getElementById("snowLayer");
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("span");
+        const isHeart = i % 5 === 0;
+        el.className = "flake" + (isHeart ? " heart" : "");
+        if (isHeart) {
+          el.textContent = "❤";
+        } else {
+          const size = 5 + Math.random() * 6;
+          el.style.width = size + "px";
+          el.style.height = size + "px";
+        }
+        el.style.left = (Math.random() * 100) + "%";
+        el.style.setProperty("--drift", ((Math.random() - 0.5) * 90) + "px");
+        el.style.animationDuration = (6.5 + Math.random() * 7) + "s";
+        el.style.animationDelay = (-Math.random() * 10) + "s";
+        layer.appendChild(el);
+      }
+    })();
+
+    (function prepareAudio() {
+      const audio = document.getElementById("audio");
+      audio.src = CONFIG.songFile;
+      audio.volume = 0;
+    })();
+
+    document.getElementById("passInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") unlock();
+    });
+
+    function unlock() {
+      const val = document.getElementById("passInput").value.trim().toLowerCase();
+      if (val !== CONFIG.password.toLowerCase()) {
+        wrongTries++;
+        document.getElementById("err").textContent = "كلمة السر غلط، جرب تاني";
+        if (wrongTries >= 3) {
+          document.getElementById("hint").textContent = CONFIG.passwordHint;
+        }
+        return;
+      }
+      document.getElementById("err").textContent = "";
+      document.getElementById("hint").textContent = "";
+      document.getElementById("envelope").classList.add("open");
+
+      setTimeout(() => {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("story").style.display = "block";
+        initStory();
+      }, 780);
+    }
+
+    function initStory() {
+      typeLetter(CONFIG.letter, document.getElementById("letterBox"));
+      renderTimeline();
+      updateCounter();
+      updateNewYearCounter();
+      setInterval(() => {
+        updateCounter();
+        updateNewYearCounter();
+      }, 1000);
+      setupScrollReveal();
+    }
+
+    function setupScrollReveal() {
+      const els = document.querySelectorAll(".reveal");
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+            if (entry.target.classList.contains("card")) {
+              document.querySelectorAll("#story .card").forEach(c => c.classList.remove("focused"));
+              entry.target.classList.add("focused");
+            }
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.22 });
+      els.forEach(el => io.observe(el));
+    }
+
+    function typeLetter(text, el) {
+      el.textContent = "";
+      let i = 0;
+      const timer = setInterval(() => {
+        el.textContent += text[i++];
+        if (i >= text.length) clearInterval(timer);
+      }, 16);
+    }
+
+    let secretOpened = false;
+    function toggleSecretEnvelope() {
+      const env = document.getElementById("secretEnvelope");
+      const panel = document.getElementById("secretLetterBox");
+      const btn = document.getElementById("openSecretBtn");
+      secretOpened = !secretOpened;
+      env.classList.toggle("open", secretOpened);
+      if (secretOpened) {
+        panel.textContent = CONFIG.secretLetter;
+        panel.classList.add("open");
+        btn.textContent = "اقفل الظرف";
+      } else {
+        panel.classList.remove("open");
+        btn.textContent = "افتح ظرف";
+      }
+    }
+
+    let albumBuilt = false;
+    let currentTab = "all";
+
+    function toggleAlbum() {
+      const panel = document.getElementById("albumPanel");
+      const btn = document.getElementById("openAlbumBtn");
+      const isOpen = panel.classList.toggle("open");
+      btn.textContent = isOpen ? "اقفل الألبوم" : "افتح صورنا";
+      if (isOpen && !albumBuilt) {
+        renderAlbum("all");
+        albumBuilt = true;
+      } else if (!isOpen) {
+        stopAllVideos();
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tabAll").classList.toggle("active", tab === "all");
+      document.getElementById("tabPhotos").classList.toggle("active", tab === "image");
+      document.getElementById("tabVideos").classList.toggle("active", tab === "video");
+      stopAllVideos();
+      renderAlbum(tab);
+    }
+
+    function renderAlbum(filter) {
+      const grid = document.getElementById("mediaGrid");
+      const items = filter === "all" ? CONFIG.media : CONFIG.media.filter(m => m.type === filter);
+      grid.innerHTML = "";
+
+      items.forEach(item => {
+        const tile = document.createElement("div");
+        tile.className = "media-tile" + (item.type === "video" ? " full" : "");
+
+        if (item.type === "video") {
+          tile.innerHTML = `
+            <div class="video-poster" data-src="${item.src}">
+              <div class="video-badge">▶ اضغط لتحميل وتشغيل الفيديو</div>
+              <div style="font-size:13px;opacity:0.85;">${item.cap}</div>
+            </div>
+            <div class="tile-cap">${item.cap}</div>
+          `;
+          const poster = tile.querySelector(".video-poster");
+          poster.addEventListener("click", () => mountVideo(tile, item));
+        } else {
+          tile.innerHTML = `<img src="${item.src}" alt="${item.cap}" loading="lazy" decoding="async"><div class="tile-cap">${item.cap}</div>`;
+        }
+        grid.appendChild(tile);
+      });
+    }
+
+    function mountVideo(tile, item) {
+      stopAllVideos();
+      tile.innerHTML = `<video src="${item.src}" controls autoplay playsinline preload="metadata"></video><div class="tile-cap">${item.cap}</div>`;
+      const vid = tile.querySelector("video");
+      fadeAudio(false);
+      vid.addEventListener("play", () => fadeAudio(false));
+    }
+
+    function stopAllVideos() {
+      document.querySelectorAll("#mediaGrid video").forEach(v => v.pause());
+    }
+
+    function updateCounter() {
+      const diff = Math.max(0, Date.now() - new Date(CONFIG.startDate).getTime());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      document.getElementById("counter").innerHTML = `
+        <div class="c-box"><b>${days}</b><small>أيام</small></div>
+        <div class="c-box"><b>${hours}</b><small>ساعات</small></div>
+        <div class="c-box"><b>${mins}</b><small>دقائق</small></div>
+        <div class="c-box"><b>${secs}</b><small>ثواني</small></div>
+      `;
+      document.getElementById("sinceNote").textContent = "من " + CONFIG.startDate.slice(0, 10);
+    }
+
+    function updateNewYearCounter() {
+      const box = document.getElementById("nyBox");
+      const diff = new Date(CONFIG.newYearTarget).getTime() - Date.now();
+      if (diff <= 0) {
+        box.innerHTML = `<strong style="color:var(--rose-deep);font-size:15px;">🎉 كل سنة وإنت أحلى حاجة في حياتي 🎉</strong>`;
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("nyGrid").innerHTML = `
+        <div class="ny-cell"><b>${d}</b><small>يوم</small></div>
+        <div class="ny-cell"><b>${h}</b><small>ساعة</small></div>
+        <div class="ny-cell"><b>${m}</b><small>دقيقة</small></div>
+        <div class="ny-cell"><b>${s}</b><small>ثانية</small></div>
+      `;
+    }
+
+    function renderTimeline() {
+      document.getElementById("timeline").innerHTML = CONFIG.milestones.map(m => `
+        <div class="t-item">
+          <strong>${m.title}</strong>
+          <span>— ${m.date}</span>
+        </div>
+      `).join("");
+    }
+
+    function fadeAudio(turnOn) {
+      const audio = document.getElementById("audio");
+      clearInterval(fadeTimer);
+      if (turnOn) {
+        stopAllVideos();
+        audio.play().then(() => {
+          setPlaying(true);
+          fadeTimer = setInterval(() => {
+            if (audio.volume + 0.06 >= targetVol) {
+              audio.volume = targetVol;
+              clearInterval(fadeTimer);
+            } else {
+              audio.volume = Math.min(targetVol, audio.volume + 0.06);
+            }
+          }, 70);
+        }).catch(() => alert("تأكد إن ملف ramy.mp3 جوه فولدر gift"));
+      } else {
+        fadeTimer = setInterval(() => {
+          if (audio.volume - 0.08 <= 0.02) {
+            audio.volume = 0;
+            audio.pause();
+            setPlaying(false);
+            clearInterval(fadeTimer);
+          } else {
+            audio.volume = Math.max(0, audio.volume - 0.08);
+          }
+        }, 65);
+      }
+    }
+
+    function togglePlay() {
+      const audio = document.getElementById("audio");
+      fadeAudio(audio.paused);
+    }
+    function setPlaying(playing) {
+      document.getElementById("playBtn").textContent = playing ? "إيقاف" : "تشغيل";
+      document.getElementById("eqBars").classList.toggle("active", playing);
+    }
+    function toggleDrawer() {
+      document.getElementById("volDrawer").classList.toggle("open");
+    }
+    function setVolume(v) {
+      targetVol = Math.min(1, Math.max(0, Number(v)));
+      document.getElementById("volSlider").value = targetVol;
+      document.getElementById("volPct").textContent = Math.round(targetVol * 100) + "%";
+      const audio = document.getElementById("audio");
+      if (!audio.paused) audio.volume = targetVol;
+    }
+    function stepVol(delta) {
+      setVolume(targetVol + delta);
+    }
+  </script>
+</body>
+</html>
